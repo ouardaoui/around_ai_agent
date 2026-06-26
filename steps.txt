@@ -1,0 +1,16 @@
+What I would add for you specifically
+
+Given your interests, I'd learn in this order:
+
+1 - Finish LLM fundamentals.
+2 - Learn embeddings deeply.
+3 - Build a simple RAG chatbot.
+4 - Learn function/tool calling.
+5 - Build a travel assistant that calls APIs (this matches your recent work on Skyscanner).
+6 - Learn memory.
+7 - Learn MCP.
+8 - Learn LangGraph or the OpenAI Agents SDK.
+9 - Build multi-agent systems.
+10 - Deploy everything with Docker.
+
+This sequence builds naturally on the backend and API skills you already have.

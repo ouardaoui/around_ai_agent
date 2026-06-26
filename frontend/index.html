@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LLM Fundamentals</title>
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #1a1a1f;
+    --surface2: #222228;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.15);
+    --text: #e8e8ea;
+    --muted: #888892;
+    --accent: #7f77dd;
+    --accent-bg: rgba(127,119,221,0.12);
+    --accent-border: rgba(127,119,221,0.35);
+    --green: #1d9e75;
+    --green-bg: rgba(29,158,117,0.12);
+    --amber: #ef9f27;
+    --amber-bg: rgba(239,159,39,0.12);
+    --red: #e24b4a;
+    --red-bg: rgba(226,75,74,0.12);
+    --coral: #d85a30;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --transition: 0.18s cubic-bezier(.4,0,.2,1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 240px;
+    min-width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    padding: 20px 16px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title { font-size: 13px; font-weight: 600; color: var(--accent); letter-spacing: 0.08em; text-transform: uppercase; }
+  .sidebar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .nav-list { padding: 8px 8px; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13.5px;
+    color: var(--muted);
+    transition: all var(--transition);
+    margin-bottom: 1px;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent-border); }
+  .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+  .main { flex: 1; overflow-y: auto; }
+
+  .section {
+    display: none;
+    padding: 40px 48px;
+    max-width: 860px;
+  }
+  .section.active { display: block; }
+
+  .section-header { margin-bottom: 32px; }
+  .section-tag { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .section-title { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.2; }
+  .section-desc { color: var(--muted); margin-top: 10px; font-size: 14.5px; max-width: 560px; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+
+  /* ── Form elements ── */
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .field input[type=text],
+  .field textarea,
+  .field select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border var(--transition);
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-color: var(--accent);
+  }
+  .field textarea { resize: vertical; min-height: 80px; }
+  .field select option { background: #1a1a1f; }
+
+  .slider-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .slider-label { font-size: 13px; color: var(--muted); width: 120px; flex-shrink: 0; }
+  .slider-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .slider-val {
+    font-size: 13px; font-family: var(--mono); color: var(--accent);
+    min-width: 44px; text-align: right;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6d65cc; border-color: #6d65cc; color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 12.5px; }
+
+  /* ── Stat chips ── */
+  .stats-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+  .stat {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 90px;
+  }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--accent); font-family: var(--mono); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+  /* ── Token chips ── */
+  #token-display {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    font-family: var(--mono); font-size: 13px;
+    margin-top: 16px; min-height: 40px;
+  }
+  .tok {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.15);
+    cursor: default;
+    transition: transform var(--transition);
+  }
+  .tok:hover { transform: scale(1.08); }
+  .tok-id { font-size: 10px; color: rgba(0,0,0,0.4); display: block; text-align: center; }
+
+  /* ── Probability bars ── */
+  .prob-list { display: flex; flex-direction: column; gap: 8px; }
+  .prob-row { display: flex; align-items: center; gap: 10px; }
+  .prob-token { font-family: var(--mono); font-size: 13px; width: 60px; color: var(--text); }
+  .prob-bar-wrap { flex: 1; background: var(--border); border-radius: 3px; height: 8px; overflow: hidden; }
+  .prob-bar { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.35s ease; }
+  .prob-val { font-size: 12px; font-family: var(--mono); color: var(--muted); width: 52px; text-align: right; }
+  .prob-row.dimmed .prob-bar { background: var(--border-strong); }
+  .prob-row.dimmed .prob-token, .prob-row.dimmed .prob-val { color: var(--muted); opacity: 0.4; }
+
+  /* ── Context window bars ── */
+  .ctx-list { display: flex; flex-direction: column; gap: 10px; }
+  .ctx-row { display: flex; align-items: center; gap: 12px; }
+  .ctx-name { font-size: 13px; width: 150px; color: var(--text); flex-shrink: 0; }
+  .ctx-bar-wrap { flex: 1; background: var(--border); border-radius: 3px; height: 10px; }
+  .ctx-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .ctx-val { font-size: 12px; font-family: var(--mono); color: var(--muted); width: 80px; text-align: right; flex-shrink: 0; }
+
+  /* ── Pricing table ── */
+  .pricing-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .pricing-table th {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--muted);
+    padding: 8px 12px; border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .pricing-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .pricing-table tr:last-child td { border-bottom: none; }
+  .pricing-table tr:hover td { background: var(--surface2); }
+  .mono { font-family: var(--mono); }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 600;
+    padding: 2px 8px; border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .badge-red   { background: var(--red-bg);   color: var(--red); }
+
+  /* ── Penalty table ── */
+  .penalty-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .penalty-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  .penalty-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-family: var(--mono); }
+  .penalty-table tr:last-child td { border-bottom: none; }
+  .neg { color: var(--red); }
+  .pos { color: var(--green); }
+
+  /* ── Stop progress ── */
+  .progress-wrap { background: var(--border); border-radius: 4px; height: 12px; overflow: hidden; margin: 8px 0; }
+  .progress-bar { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+  .trigger-list { margin-top: 12px; }
+  .trigger-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--red-bg);
+    border: 1px solid rgba(226,75,74,0.25);
+    font-size: 13.5px;
+    margin-bottom: 8px;
+  }
+  .trigger-item .icon { font-size: 16px; }
+
+  .safe-msg {
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--green-bg);
+    border: 1px solid rgba(29,158,117,0.3);
+    color: var(--green);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  /* ── Concept explanation blocks ── */
+  .concept {
+    background: var(--accent-bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .concept strong { color: var(--accent); }
+
+  /* ── Grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ── Entropy badge ── */
+  .entropy-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 8px 14px;
+    font-size: 13px; margin-top: 12px;
+  }
+  .entropy-num { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--amber); }
+
+  /* ── Error ── */
+  .error { color: var(--red); font-size: 13px; padding: 8px; background: var(--red-bg); border-radius: var(--radius-sm); margin-top: 8px; }
+
+  /* ── Loading ── */
+  .loading { color: var(--muted); font-size: 13px; padding: 12px 0; }
+
+  @media (max-width: 720px) {
+    .sidebar { display: none; }
+    .section { padding: 24px 20px; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title">LLM Fundamentals</div>
+      <div class="sidebar-sub">Interactive playground</div>
+    </div>
+    <nav class="nav-list" id="nav">
+      <div class="nav-item active" data-section="tokenization">
+        <span class="nav-dot"></span>Tokens & Tokenization
+      </div>
+      <div class="nav-item" data-section="context">
+        <span class="nav-dot"></span>Context Window
+      </div>
+      <div class="nav-item" data-section="temperature">
+        <span class="nav-dot"></span>Temperature
+      </div>
+      <div class="nav-item" data-section="topp">
+        <span class="nav-dot"></span>Top-P (Nucleus)
+      </div>
+      <div class="nav-item" data-section="topk">
+        <span class="nav-dot"></span>Top-K
+      </div>
+      <div class="nav-item" data-section="maxtokens">
+        <span class="nav-dot"></span>Max Tokens
+      </div>
+      <div class="nav-item" data-section="penalty">
+        <span class="nav-dot"></span>Frequency & Presence Penalty
+      </div>
+      <div class="nav-item" data-section="pricing">
+        <span class="nav-dot"></span>Model Pricing
+      </div>
+      <div class="nav-item" data-section="stopping">
+        <span class="nav-dot"></span>Stopping Criteria
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- 1. Tokenization -->
+    <section class="section active" id="s-tokenization">
+      <div class="section-header">
+        <div class="section-tag">01 · Fundamentals</div>
+        <h1 class="section-title">Tokens & Tokenization</h1>
+        <p class="section-desc">LLMs don't read words — they read tokens. A token is roughly 4 characters of English text. Type anything and watch it get split.</p>
+      </div>
+
+      <div class="concept">
+        <strong>What's a token?</strong> A token is the atomic unit an LLM processes. Words, sub-words, punctuation, and whitespace all become tokens via a <em>Byte-Pair Encoding (BPE)</em> algorithm. "tokenization" → 2 tokens: <code>token</code> + <code>ization</code>.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Try it — type any text</div>
+        <div class="field">
+          <textarea id="tok-input" rows="4" placeholder="The quick brown fox jumps over the lazy dog...">The quick brown fox jumps over the lazy dog.</textarea>
+        </div>
+        <div class="field">
+          <label>Model encoding</label>
+          <select id="tok-model">
+            <option value="gpt-4">GPT-4 / Claude (cl100k_base)</option>
+            <option value="gpt-2">GPT-2</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="runTokenize()">Tokenize ↗</button>
+
+        <div class="stats-row" id="tok-stats" style="display:none">
+          <div class="stat"><div class="stat-num" id="tok-count">0</div><div class="stat-label">Tokens</div></div>
+          <div class="stat"><div class="stat-num" id="tok-chars">0</div><div class="stat-label">Chars</div></div>
+          <div class="stat"><div class="stat-num" id="tok-ratio">0</div><div class="stat-label">Chars/Token</div></div>
+        </div>
+
+        <div id="token-display"></div>
+      </div>
+    </section>
+
+    <!-- 2. Context Window -->
+    <section class="section" id="s-context">
+      <div class="section-header">
+        <div class="section-tag">02 · Memory</div>
+        <h1 class="section-title">Context Window</h1>
+        <p class="section-desc">The context window is the maximum number of tokens a model can "see" at once — its working memory. Everything outside it is forgotten.</p>
+      </div>
+
+      <div class="concept">
+        <strong>Why it matters:</strong> The context window limits how much conversation history, documents, and instructions the model can consider. Exceeding it means the oldest tokens get dropped.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Context sizes across models</div>
+        <div class="ctx-list" id="ctx-list">
+          <div class="loading">Loading...</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">What fits in a context window?</div>
+        <div id="ctx-refs" class="ctx-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. Temperature -->
+    <section class="section" id="s-temperature">
+      <div class="section-header">
+        <div class="section-tag">03 · Sampling</div>
+        <h1 class="section-title">Temperature</h1>
+        <p class="section-desc">Temperature scales the probability distribution before sampling. Low = deterministic, high = creative chaos.</p>
+      </div>
+
+      <div class="concept">
+        <strong>How it works:</strong> Each logit is divided by the temperature, then softmax is applied. At T=0.1, the top token dominates. At T=2.0, rare tokens get a real chance.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Temperature playground</div>
+        <div class="slider-row">
+          <span class="slider-label">Temperature</span>
+          <input type="range" id="temp-val" min="0.01" max="2" step="0.01" value="1.0" oninput="updateTemp()">
+          <span class="slider-val" id="temp-display">1.00</span>
+        </div>
+        <div id="temp-hint" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></div>
+        <button class="btn btn-primary btn-sm" onclick="runSampling()">Update distribution ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Next-token probability distribution</div>
+        <div class="prob-list" id="prob-list"><div class="loading">Loading...</div></div>
+        <div class="entropy-badge">
+          <span style="color:var(--muted);font-size:12px;">Shannon entropy</span>
+          <span class="entropy-num" id="entropy-val">—</span>
+          <span style="color:var(--muted);font-size:12px;">bits</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Top-P -->
+    <section class="section" id="s-topp">
+      <div class="section-header">
+        <div class="section-tag">04 · Sampling</div>
+        <h1 class="section-title">Top-P (Nucleus Sampling)</h1>
+        <p class="section-desc">Instead of a fixed number of tokens, Top-P keeps the smallest set of tokens whose cumulative probability reaches P.</p>
+      </div>
+
+      <div class="concept">
+        <strong>Intuition:</strong> At Top-P=0.9, sort tokens by probability and keep adding them until the total hits 90%. The "nucleus" shrinks when one token dominates and grows when probabilities are spread.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Nucleus sampling playground</div>
+        <div class="slider-row">
+          <span class="slider-label">Top-P</span>
+          <input type="range" id="topp-val" min="0.05" max="1.0" step="0.01" value="0.9" oninput="updateTopP()">
+          <span class="slider-val" id="topp-display">0.90</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Temperature</span>
+          <input type="range" id="topp-temp" min="0.1" max="2.0" step="0.1" value="1.0" oninput="updateTopP()">
+          <span class="slider-val" id="topp-temp-display">1.0</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="runTopP()">Update ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Token distribution — dimmed tokens excluded by Top-P</div>
+        <div class="prob-list" id="topp-prob-list"><div class="loading">Loading...</div></div>
+        <div id="topp-nucleus-info" style="margin-top:12px;font-size:13px;color:var(--muted);"></div>
+      </div>
+    </section>
+
+    <!-- 5. Top-K -->
+    <section class="section" id="s-topk">
+      <div class="section-header">
+        <div class="section-tag">05 · Sampling</div>
+        <h1 class="section-title">Top-K</h1>
+        <p class="section-desc">Top-K keeps only the K most probable tokens and redistributes probability among them. Simple, predictable truncation.</p>
+      </div>
+
+      <div class="concept">
+        <strong>vs Top-P:</strong> Top-K always uses exactly K candidates, regardless of how peaked or flat the distribution is. Top-P adapts to the distribution shape — it's usually preferred for that reason.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Top-K playground</div>
+        <div class="slider-row">
+          <span class="slider-label">K</span>
+          <input type="range" id="topk-val" min="1" max="10" step="1" value="5" oninput="updateTopK()">
+          <span class="slider-val" id="topk-display">5</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="runTopK()">Update ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Distribution — tokens beyond K are cut off</div>
+        <div class="prob-list" id="topk-prob-list"><div class="loading">Loading...</div></div>
+      </div>
+    </section>
+
+    <!-- 6. Max Tokens -->
+    <section class="section" id="s-maxtokens">
+      <div class="section-header">
+        <div class="section-tag">06 · Limits</div>
+        <h1 class="section-title">Max Tokens</h1>
+        <p class="section-desc">Max tokens caps how long the model's <em>output</em> can be. It's different from the context window, which limits total input + output.</p>
+      </div>
+
+      <div class="concept">
+        <strong>Key distinction:</strong><br/>
+        <strong>Context window</strong> = total tokens the model can process (input + output).<br/>
+        <strong>Max tokens</strong> = your cap on the output length only. Set it too low and responses get truncated mid-sentence.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Max tokens vs context window</div>
+        <div class="grid-2">
+          <div>
+            <div class="field"><label>Model</label>
+              <select id="mt-model" onchange="updateMaxTokens()">
+                <option value="128000">GPT-4 (128k context)</option>
+                <option value="200000">Claude 3 (200k context)</option>
+                <option value="16385">GPT-3.5 (16k context)</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">Input tokens</span>
+              <input type="range" id="mt-input" min="100" max="50000" step="100" value="5000" oninput="updateMaxTokens()">
+              <span class="slider-val" id="mt-input-display">5,000</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">Max output tokens</span>
+              <input type="range" id="mt-output" min="100" max="8000" step="100" value="2000" oninput="updateMaxTokens()">
+              <span class="slider-val" id="mt-output-display">2,000</span>
+            </div>
+          </div>
+          <div id="mt-visual" style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Penalty -->
+    <section class="section" id="s-penalty">
+      <div class="section-header">
+        <div class="section-tag">07 · Repetition</div>
+        <h1 class="section-title">Frequency & Presence Penalty</h1>
+        <p class="section-desc">Two knobs to discourage repetition. One scales with usage count, the other is binary.</p>
+      </div>
+
+      <div class="concept">
+        <strong>Frequency penalty</strong> subtracts from a token's logit proportional to how many times it's already appeared. The more you say "the", the less likely "the" becomes.<br/><br/>
+        <strong>Presence penalty</strong> subtracts a flat amount the <em>first</em> time a token appears. After that, no extra penalty — it just pushes diversity.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Penalty playground</div>
+        <div class="field">
+          <label>Sample text (simulates what the model has generated so far)</label>
+          <textarea id="pen-text" rows="3">the cat sat on the mat the cat looked at the mat</textarea>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Frequency penalty</span>
+          <input type="range" id="freq-pen" min="0" max="2" step="0.1" value="0" oninput="updatePenalty()">
+          <span class="slider-val" id="freq-display">0.0</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Presence penalty</span>
+          <input type="range" id="pres-pen" min="0" max="2" step="0.1" value="0" oninput="updatePenalty()">
+          <span class="slider-val" id="pres-display">0.0</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="runPenalty()">Calculate ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Adjusted logits per word</div>
+        <div id="penalty-output"><div class="loading">Click "Calculate" to see results</div></div>
+      </div>
+    </section>
+
+    <!-- 8. Pricing -->
+    <section class="section" id="s-pricing">
+      <div class="section-header">
+        <div class="section-tag">08 · Economics</div>
+        <h1 class="section-title">Model Pricing</h1>
+        <p class="section-desc">LLM APIs charge per million tokens — separately for input (your prompt) and output (the completion).</p>
+      </div>
+
+      <div class="concept">
+        <strong>Rule of thumb:</strong> Output tokens are always more expensive than input tokens — generating is harder than reading. The ratio is usually 3–5×.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Price comparison — per million tokens (USD)</div>
+        <div id="pricing-table-wrap"><div class="loading">Loading...</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Cost calculator</div>
+        <div class="grid-2">
+          <div>
+            <div class="field"><label>Model</label>
+              <select id="price-model">
+                <option value="claude-3-opus">Claude 3 Opus</option>
+                <option value="claude-3-sonnet">Claude 3 Sonnet</option>
+                <option value="claude-3-haiku">Claude 3 Haiku</option>
+                <option value="gpt-4o">GPT-4o</option>
+                <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+                <option value="llama-3-70b">Llama 3 70B</option>
+              </select>
+            </div>
+            <div class="field"><label>Input tokens</label><input type="text" id="price-input" value="10000" /></div>
+            <div class="field"><label>Output tokens</label><input type="text" id="price-output" value="2000" /></div>
+            <button class="btn btn-primary btn-sm" onclick="runPricing()">Calculate cost ↗</button>
+          </div>
+          <div id="price-result" style="display:flex;align-items:center;justify-content:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Stopping -->
+    <section class="section" id="s-stopping">
+      <div class="section-header">
+        <div class="section-tag">09 · Control</div>
+        <h1 class="section-title">Stopping Criteria & Max Length</h1>
+        <p class="section-desc">Generation stops when any stopping criterion is met — max tokens, max length, or a stop sequence.</p>
+      </div>
+
+      <div class="concept">
+        <strong>Stop sequences</strong> let you define exact strings that immediately halt generation — useful for structured output (e.g., stop at <code>```</code> after a code block).<br/><br/>
+        <strong>Max length</strong> (character count) is a second safety net separate from token count.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Stopping criteria simulator</div>
+        <div class="field">
+          <label>Generated text so far</label>
+          <textarea id="stop-text" rows="4">Once upon a time in a land far away, there lived a curious developer who wanted to understand how language models work. They built an API and started experimenting. [END]</textarea>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="slider-row">
+              <span class="slider-label">Max tokens</span>
+              <input type="range" id="stop-maxtok" min="10" max="200" step="5" value="60" oninput="updateStop()">
+              <span class="slider-val" id="stop-maxtok-display">60</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">Max length (chars)</span>
+              <input type="range" id="stop-maxlen" min="50" max="600" step="10" value="300" oninput="updateStop()">
+              <span class="slider-val" id="stop-maxlen-display">300</span>
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label>Stop sequences (comma-separated)</label>
+              <input type="text" id="stop-seqs" value="[END], ###" />
+            </div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="runStopping()">Check stopping ↗</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Stopping status</div>
+        <div id="stop-output"><div class="loading">Click "Check stopping" to evaluate</div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+const API = 'http://localhost:8000';
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+
+document.getElementById('nav').addEventListener('click', e => {
+  const item = e.target.closest('.nav-item');
+  if (!item) return;
+  const sec = item.dataset.section;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  item.classList.add('active');
+  document.getElementById('s-' + sec).classList.add('active');
+
+  // Lazy-load on first visit
+  if (sec === 'context' && !window._ctxLoaded) { loadContext(); window._ctxLoaded = true; }
+  if (sec === 'temperature' && !window._tempLoaded) { runSampling(); window._tempLoaded = true; }
+  if (sec === 'topp' && !window._toppLoaded) { runTopP(); window._toppLoaded = true; }
+  if (sec === 'topk' && !window._topkLoaded) { runTopK(); window._topkLoaded = true; }
+  if (sec === 'pricing' && !window._pricingLoaded) { loadPricing(); window._pricingLoaded = true; }
+  if (sec === 'maxtokens') updateMaxTokens();
+});
+
+// ── 1. Tokenize ───────────────────────────────────────────────────────────────
+
+async function runTokenize() {
+  const text = document.getElementById('tok-input').value.trim();
+  const model = document.getElementById('tok-model').value;
+  if (!text) return;
+  const display = document.getElementById('token-display');
+  display.innerHTML = '<span style="color:var(--muted);font-size:13px;">Tokenizing...</span>';
+  try {
+    const r = await fetch(`${API}/api/tokenize`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ text, model })
+    });
+    const d = await r.json();
+    document.getElementById('tok-stats').style.display = 'flex';
+    document.getElementById('tok-count').textContent = d.token_count;
+    document.getElementById('tok-chars').textContent = d.char_count;
+    document.getElementById('tok-ratio').textContent = d.ratio;
+    display.innerHTML = d.segments.map(s =>
+      `<span class="tok" style="background:${s.color};color:#111" title="ID: ${s.id}">
+        ${escHtml(s.text)}<em class="tok-id">${s.id}</em>
+      </span>`
+    ).join('');
+  } catch(e) {
+    display.innerHTML = `<div class="error">Cannot reach API at ${API} — start the server: <code>uvicorn main:app --reload</code></div>`;
+  }
+}
+
+// Auto-tokenize on input
+document.getElementById('tok-input').addEventListener('input', debounce(runTokenize, 400));
+runTokenize();
+
+// ── 2. Context Window ─────────────────────────────────────────────────────────
+
+async function loadContext() {
+  try {
+    const r = await fetch(`${API}/api/context-window`);
+    const d = await r.json();
+    const maxCtx = Math.max(...d.models.map(m => m.tokens));
+
+    document.getElementById('ctx-list').innerHTML = d.models.map(m => {
+      const pct = (m.tokens / maxCtx * 100).toFixed(1);
+      const k = m.tokens >= 1000 ? (m.tokens/1000).toFixed(0)+'K' : m.tokens;
+      return `<div class="ctx-row">
+        <span class="ctx-name">${m.name}</span>
+        <div class="ctx-bar-wrap"><div class="ctx-bar" style="width:${pct}%;background:${m.color};"></div></div>
+        <span class="ctx-val mono">${k} tokens</span>
+      </div>`;
+    }).join('');
+
+    const refs = [
+      {label:'Tweet (280 chars)', tokens: 70, color:'#9FE1CB'},
+      {label:'Email (~500 words)', tokens: 500, color:'#CECBF6'},
+      {label:'News article', tokens: 5000, color:'#F5C4B3'},
+      {label:'Short story', tokens: 30000, color:'#FAC775'},
+      {label:'Novel (90k words)', tokens: 120000, color:'#F4C0D1'},
+    ];
+    const maxRef = 200000;
+    document.getElementById('ctx-refs').innerHTML = refs.map(r => {
+      const pct = Math.min(r.tokens / maxRef * 100, 100).toFixed(1);
+      return `<div class="ctx-row">
+        <span class="ctx-name">${r.label}</span>
+        <div class="ctx-bar-wrap"><div class="ctx-bar" style="width:${pct}%;background:${r.color};"></div></div>
+        <span class="ctx-val mono">${r.tokens.toLocaleString()} tokens</span>
+      </div>`;
+    }).join('');
+  } catch(e) { apiError('ctx-list'); }
+}
+
+// ── 3-5. Sampling (Temperature / Top-P / Top-K) ───────────────────────────────
+
+const BASE_LOGITS = [3.0, 2.5, 1.8, 1.2, 0.9, 0.5, 0.2, -0.3, -0.8, -1.5];
+
+function updateTemp() {
+  const v = parseFloat(document.getElementById('temp-val').value).toFixed(2);
+  document.getElementById('temp-display').textContent = v;
+  const hint = v <= 0.3 ? '❄️ Very deterministic — almost always picks the top token' :
+               v <= 0.7 ? '🎯 Focused — reliable, slightly varied output' :
+               v <= 1.2 ? '⚖️ Balanced — typical default range' :
+               v <= 1.6 ? '🌊 Creative — more surprises, some incoherence' :
+                          '🔥 Chaotic — highly random, often nonsensical';
+  document.getElementById('temp-hint').textContent = hint;
+}
+
+function updateTopP() {
+  document.getElementById('topp-display').textContent = parseFloat(document.getElementById('topp-val').value).toFixed(2);
+  document.getElementById('topp-temp-display').textContent = parseFloat(document.getElementById('topp-temp').value).toFixed(1);
+}
+
+function updateTopK() {
+  document.getElementById('topk-display').textContent = document.getElementById('topk-val').value;
+}
+
+async function runSampling(topP = 1.0, topK = 0, tempOverride = null) {
+  const temp = tempOverride ?? parseFloat(document.getElementById('temp-val').value);
+  try {
+    const r = await fetch(`${API}/api/sampling`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ logits: BASE_LOGITS, temperature: temp, top_p: topP, top_k: topK })
+    });
+    const d = await r.json();
+    renderProbList('prob-list', d.tokens, []);
+    document.getElementById('entropy-val').textContent = d.entropy;
+  } catch(e) { apiError('prob-list'); }
+}
+
+async function runTopP() {
+  const topP = parseFloat(document.getElementById('topp-val').value);
+  const temp = parseFloat(document.getElementById('topp-temp').value);
+  try {
+    const r = await fetch(`${API}/api/sampling`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ logits: BASE_LOGITS, temperature: temp, top_p: topP, top_k: 0 })
+    });
+    const d = await r.json();
+    const included = d.tokens.filter(t => t.prob > 0).length;
+    const excluded = d.tokens.filter(t => t.prob === 0);
+    renderProbList('topp-prob-list', d.tokens, excluded.map(t => t.token));
+    document.getElementById('topp-nucleus-info').textContent =
+      `Nucleus: ${included} of ${d.tokens.length} tokens kept (${excluded.length} excluded)`;
+  } catch(e) { apiError('topp-prob-list'); }
+}
+
+async function runTopK() {
+  const topK = parseInt(document.getElementById('topk-val').value);
+  try {
+    const r = await fetch(`${API}/api/sampling`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ logits: BASE_LOGITS, temperature: 1.0, top_p: 1.0, top_k: topK })
+    });
+    const d = await r.json();
+    const excluded = d.tokens.filter(t => t.prob === 0).map(t => t.token);
+    renderProbList('topk-prob-list', d.tokens, excluded);
+  } catch(e) { apiError('topk-prob-list'); }
+}
+
+function renderProbList(id, tokens, dimmed) {
+  const maxProb = Math.max(...tokens.map(t => t.prob));
+  document.getElementById(id).innerHTML = tokens.map(t => {
+    const isDimmed = dimmed.includes(t.token);
+    const barW = maxProb > 0 ? (t.prob / maxProb * 100).toFixed(1) : 0;
+    return `<div class="prob-row ${isDimmed ? 'dimmed' : ''}">
+      <span class="prob-token">${t.token}</span>
+      <div class="prob-bar-wrap"><div class="prob-bar" style="width:${barW}%"></div></div>
+      <span class="prob-val">${t.prob.toFixed(1)}%</span>
+    </div>`;
+  }).join('');
+}
+
+// Listen for slider changes
+document.addEventListener('DOMContentLoaded', () => {
+  updateTemp();
+  updateMaxTokens();
+});
+
+document.getElementById('temp-val').addEventListener('input', () => { updateTemp(); runSampling(); });
+document.getElementById('topp-val').addEventListener('input', () => { updateTopP(); runTopP(); });
+document.getElementById('topp-temp').addEventListener('input', () => { updateTopP(); runTopP(); });
+document.getElementById('topk-val').addEventListener('input', () => { updateTopK(); runTopK(); });
+
+// ── 6. Max Tokens ─────────────────────────────────────────────────────────────
+
+function updateMaxTokens() {
+  const ctx = parseInt(document.getElementById('mt-model').value);
+  const inp = parseInt(document.getElementById('mt-input').value);
+  const out = parseInt(document.getElementById('mt-output').value);
+  document.getElementById('mt-input-display').textContent = inp.toLocaleString();
+  document.getElementById('mt-output-display').textContent = out.toLocaleString();
+
+  const total = inp + out;
+  const inpPct = Math.min(inp / ctx * 100, 100).toFixed(1);
+  const outPct = Math.min(out / ctx * 100, 100).toFixed(1);
+  const totalPct = Math.min(total / ctx * 100, 100).toFixed(1);
+  const over = total > ctx;
+
+  document.getElementById('mt-visual').innerHTML = `
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Context window: ${ctx.toLocaleString()} tokens</div>
+    <div class="progress-label"><span>Input tokens</span><span>${inp.toLocaleString()}</span></div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${inpPct}%;background:var(--accent);"></div></div>
+    <div class="progress-label"><span>Max output tokens</span><span>${out.toLocaleString()}</span></div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${outPct}%;background:var(--green);"></div></div>
+    <div class="progress-label"><span style="font-weight:600;color:${over?'var(--red)':'var(--text)'}">Total</span><span style="color:${over?'var(--red)':'var(--text)'}">${total.toLocaleString()} / ${ctx.toLocaleString()}</span></div>
+    <div class="progress-wrap"><div class="progress-bar" style="width:${totalPct}%;background:${over?'var(--red)':'var(--amber)'};"></div></div>
+    ${over ? `<div style="color:var(--red);font-size:12px;margin-top:6px;">⚠️ Exceeds context window by ${(total-ctx).toLocaleString()} tokens</div>` : `<div style="color:var(--green);font-size:12px;margin-top:6px;">✓ Fits in context window (${(ctx-total).toLocaleString()} tokens remaining)</div>`}
+  `;
+}
+
+// ── 7. Penalty ────────────────────────────────────────────────────────────────
+
+function updatePenalty() {
+  document.getElementById('freq-display').textContent = parseFloat(document.getElementById('freq-pen').value).toFixed(1);
+  document.getElementById('pres-display').textContent = parseFloat(document.getElementById('pres-pen').value).toFixed(1);
+}
+
+async function runPenalty() {
+  const text = document.getElementById('pen-text').value;
+  const fp = parseFloat(document.getElementById('freq-pen').value);
+  const pp = parseFloat(document.getElementById('pres-pen').value);
+  try {
+    const r = await fetch(`${API}/api/penalty`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ text, frequency_penalty: fp, presence_penalty: pp })
+    });
+    const d = await r.json();
+    document.getElementById('penalty-output').innerHTML = `
+      <table class="penalty-table">
+        <thead><tr>
+          <th>Word</th><th>Count</th><th>Base logit</th>
+          <th>Freq adj</th><th>Pres adj</th><th>Adjusted</th>
+        </tr></thead>
+        <tbody>${d.word_scores.map(w => `
+          <tr>
+            <td>${escHtml(w.word)}</td>
+            <td>${w.count}</td>
+            <td>${w.base_logit}</td>
+            <td class="${w.freq_penalty < 0 ? 'neg' : ''}">${w.freq_penalty}</td>
+            <td class="${w.pres_penalty < 0 ? 'neg' : ''}">${w.pres_penalty}</td>
+            <td style="font-weight:600;color:${w.adjusted < 1 ? 'var(--red)' : w.adjusted > 1.5 ? 'var(--green)' : 'var(--text)'}">${w.adjusted}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  } catch(e) { apiError('penalty-output'); }
+}
+
+document.getElementById('freq-pen').addEventListener('input', updatePenalty);
+document.getElementById('pres-pen').addEventListener('input', updatePenalty);
+
+// ── 8. Pricing ────────────────────────────────────────────────────────────────
+
+async function loadPricing() {
+  try {
+    const r = await fetch(`${API}/api/pricing`);
+    const d = await r.json();
+    const maxPrice = Math.max(...d.models.map(m => m.output_per_mtok));
+    const getBadge = (p) => p <= 1 ? 'badge-green' : p <= 10 ? 'badge-amber' : 'badge-red';
+    const getLabel = (p) => p <= 1 ? 'Budget' : p <= 10 ? 'Mid' : 'Premium';
+    document.getElementById('pricing-table-wrap').innerHTML = `
+      <table class="pricing-table">
+        <thead><tr><th>Model</th><th>Input ($/M)</th><th>Output ($/M)</th><th>Tier</th></tr></thead>
+        <tbody>${d.models.map(m => `
+          <tr>
+            <td style="font-weight:500">${m.name}</td>
+            <td class="mono">$${m.input_per_mtok.toFixed(2)}</td>
+            <td class="mono">$${m.output_per_mtok.toFixed(2)}</td>
+            <td><span class="badge ${getBadge(m.output_per_mtok)}">${getLabel(m.output_per_mtok)}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  } catch(e) { apiError('pricing-table-wrap'); }
+}
+
+async function runPricing() {
+  const model = document.getElementById('price-model').value;
+  const inp = parseInt(document.getElementById('price-input').value) || 0;
+  const out = parseInt(document.getElementById('price-output').value) || 0;
+  try {
+    const r = await fetch(`${API}/api/pricing/calculate`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model, input_tokens: inp, output_tokens: out })
+    });
+    const d = await r.json();
+    document.getElementById('price-result').innerHTML = `
+      <div style="text-align:center;">
+        <div style="font-size:36px;font-weight:800;color:var(--accent);font-family:var(--mono)">$${d.total_cost.toFixed(6)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px;">total cost</div>
+        <div style="margin-top:14px;display:flex;gap:12px;justify-content:center;">
+          <div class="stat"><div class="stat-num" style="font-size:16px;">$${d.input_cost.toFixed(6)}</div><div class="stat-label">Input</div></div>
+          <div class="stat"><div class="stat-num" style="font-size:16px;">$${d.output_cost.toFixed(6)}</div><div class="stat-label">Output</div></div>
+        </div>
+      </div>`;
+  } catch(e) { apiError('price-result'); }
+}
+
+// ── 9. Stopping ───────────────────────────────────────────────────────────────
+
+function updateStop() {
+  document.getElementById('stop-maxtok-display').textContent = document.getElementById('stop-maxtok').value;
+  document.getElementById('stop-maxlen-display').textContent = document.getElementById('stop-maxlen').value;
+}
+
+async function runStopping() {
+  const text = document.getElementById('stop-text').value;
+  const maxTok = parseInt(document.getElementById('stop-maxtok').value);
+  const maxLen = parseInt(document.getElementById('stop-maxlen').value);
+  const seqRaw = document.getElementById('stop-seqs').value;
+  const seqs = seqRaw.split(',').map(s => s.trim()).filter(Boolean);
+  try {
+    const r = await fetch(`${API}/api/stopping`, {
+      method: 'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ generated_text: text, max_tokens: maxTok, stop_sequences: seqs, max_length: maxLen })
+    });
+    const d = await r.json();
+    const triggered = d.stop_triggered;
+    document.getElementById('stop-output').innerHTML = `
+      <div class="stats-row" style="margin-top:0">
+        <div class="stat"><div class="stat-num">${d.token_count}</div><div class="stat-label">Tokens used</div></div>
+        <div class="stat"><div class="stat-num">${d.char_count}</div><div class="stat-label">Chars used</div></div>
+        <div class="stat"><div class="stat-num">${d.remaining_tokens}</div><div class="stat-label">Tokens left</div></div>
+        <div class="stat"><div class="stat-num">${d.remaining_chars}</div><div class="stat-label">Chars left</div></div>
+      </div>
+      <div class="progress-label"><span>Token usage</span><span>${d.pct_tokens}%</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${d.pct_tokens}%;background:${d.pct_tokens >= 100 ? 'var(--red)' : 'var(--accent)'};"></div></div>
+      <div class="progress-label"><span>Character usage</span><span>${d.pct_chars}%</span></div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${d.pct_chars}%;background:${d.pct_chars >= 100 ? 'var(--red)' : 'var(--green)'};"></div></div>
+      ${triggered
+        ? '<div class="trigger-list">' + d.triggers.map(t =>
+            `<div class="trigger-item"><span class="icon">⛔</span><div><strong>${t.reason}</strong><br/><span style="color:var(--muted);font-size:12px">${escHtml(t.detail)}</span></div></div>`
+          ).join('') + '</div>'
+        : '<div class="safe-msg" style="margin-top:12px;">✅ No stopping criteria triggered — generation can continue</div>'
+      }
+    `;
+  } catch(e) { apiError('stop-output'); }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function debounce(fn, ms) {
+  let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+function apiError(id) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = `<div class="error">API unreachable — run: <code>cd backend && uvicorn main:app --reload</code></div>`;
+}
+
+// Kick off defaults
+updateTemp();
+updateMaxTokens();
+updatePenalty();
+updateStop();
+</script>
+</body>
+</html>

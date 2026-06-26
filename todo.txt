@@ -1,0 +1,303 @@
+# AI Agents Learning Roadmap (Project-Based)
+
+## Golden Rules
+
+> **Never finish a Section without building something.**
+>
+> Every major topic should end with a small project that proves I understand it.
+
+---
+
+# Section 1 — LLM Fundamentals
+
+### Learn
+
+* Tokens
+* Tokenization
+* Context Window
+* Temperature
+* Top-P
+* Top-K
+* Max Tokens
+* Frequency Penalty
+* Presence Penalty
+* Model Pricing
+
+### Build
+
+**LLM Playground (CLI or Web App)**
+
+Features:
+
+* Chat with an LLM
+* Adjust Temperature
+* Adjust Top-P
+* Adjust Max Tokens
+* Adjust Frequency Penalty
+* Adjust Presence Penalty
+* Compare different outputs
+
+Goal:
+Understand how model parameters affect responses.
+
+---
+
+# Section 2 — Prompt Engineering
+
+### Learn
+
+* Zero-shot Prompting
+* Few-shot Prompting
+* Role Prompting
+* Structured Outputs
+* Prompt Templates
+
+### Build
+
+**Prompt Playground**
+
+Features:
+
+* Compare multiple prompt styles
+* Ask the same question with different prompts
+* Display responses side by side
+
+Goal:
+Learn how prompting changes model behavior.
+
+---
+
+# Section 3 — Embeddings
+
+### Learn
+
+* Embeddings
+* Vector Similarity
+* Semantic Search
+
+### Build
+
+**Semantic Search Engine**
+
+Features:
+
+* Store documents
+* Convert them into embeddings
+* Search using natural language
+* Return the most similar documents
+
+Goal:
+Understand semantic search.
+
+---
+
+# Section 4 — RAG (Retrieval-Augmented Generation)
+
+### Learn
+
+* Chunking
+* Vector Databases
+* Retrieval
+* Context Injection
+
+### Build
+
+**Chat with Your Documents**
+
+Features:
+
+* Upload PDFs
+* Upload Markdown files
+* Ask questions
+* Answer only using uploaded documents
+
+Goal:
+Build a complete RAG application.
+
+---
+
+# Section 5 — Tool / Function Calling
+
+### Learn
+
+* Function Calling
+* API Integration
+* External Tools
+
+### Build
+
+**AI Assistant with Tools**
+
+Ideas:
+
+* Weather Assistant
+* Currency Converter
+* Flight Search Assistant
+
+Flow:
+User Question
+→ LLM decides to call a tool
+→ Tool executes
+→ LLM summarizes the result
+
+Goal:
+Understand how agents use external tools.
+
+---
+
+# Section 6 — Memory
+
+### Learn
+
+* Conversation Memory
+* User Memory
+* Session Memory
+
+### Build
+
+**Personal AI Assistant**
+
+The assistant remembers:
+
+* Name
+* Favorite programming language
+* Preferences
+* Previous conversations
+
+Goal:
+Create persistent conversations.
+
+---
+
+# Section 7 — Agent Planning
+
+### Learn
+
+* Planning
+* Reasoning
+* Task Decomposition
+
+### Build
+
+**AI Travel Planner**
+
+Example:
+"I have $800. Plan my trip to Spain."
+
+The agent:
+
+* Plans
+* Searches
+* Calculates
+* Produces an itinerary
+
+Goal:
+Learn autonomous planning.
+
+---
+
+# Section 8 — Multi-Agent Systems
+
+### Learn
+
+* Agent Collaboration
+* Coordinator Pattern
+* Worker Agents
+
+### Build
+
+A system with multiple agents:
+
+Research Agent
+↓
+Writer Agent
+↓
+Reviewer Agent
+
+Goal:
+Understand collaboration between AI agents.
+
+---
+
+# Section 9 — Evaluation
+
+### Learn
+
+* Agent Testing
+* Benchmarking
+* Prompt Evaluation
+
+### Build
+
+**Evaluation Framework**
+
+Automatically test:
+
+* Correctness
+* Hallucinations
+* Consistency
+* Response Quality
+
+Goal:
+Measure agent performance instead of guessing.
+
+---
+
+# Section 10 — Deployment
+
+### Learn
+
+* Docker
+* APIs
+* Production
+* Monitoring
+
+### Build
+
+Deploy the complete AI application.
+
+Goal:
+Run it like a real production service.
+
+---
+
+# My Personal Final Project
+
+Since I'm interested in travel APIs, every project should contribute toward one final application:
+
+## AI Flight Travel Assistant
+
+### Features
+
+* Search flights
+* Compare prices
+* Explain the best option
+* Remember user preferences
+* Search airline policies using RAG
+* Call external APIs automatically
+* Plan complete trips
+* Use multiple AI agents
+* Deploy with Docker
+
+This final project will demonstrate:
+
+* LLM Fundamentals
+* Prompt Engineering
+* Embeddings
+* RAG
+* Tool Calling
+* Memory
+* Planning
+* Multi-Agent Systems
+* Evaluation
+* Deployment
+
+---
+
+# Learning Philosophy
+
+❌ Read everything first, build later.
+
+✅ Learn one section → Build one project → Move to the next section.
+
+Building immediately reinforces concepts and makes them much easier to remember.
