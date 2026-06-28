@@ -1,7 +1,7 @@
-# from project root (llm-fundamentals/)
-cat > .gitignore << 'EOF'
+
 # Python
 .venv/
+**/venv
 __pycache__/
 *.pyc
 *.pyo
@@ -10,9 +10,18 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+**/.Python
+**/*.egg-info/
+**/dist/
+**/build/
 
 # Env files
 .env
+**/.env
 .env.*
 
 # OS
@@ -23,4 +32,3 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
-EOF
